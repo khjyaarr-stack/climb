@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>합격 등산</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="합격 등산">
+<meta name="theme-color" content="#58bdf2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>body{margin:0;background:#c4eaff;color:#0f2b42;font:18px/1.6 system-ui,sans-serif;word-break:keep-all}main{max-width:420px;margin:auto;padding:48px 24px}img{width:88px;border-radius:20px}h1{font-size:30px;margin:12px 0 20px}[hidden]{display:none}li{margin:10px 0}label{display:block;font-weight:700}input,button{font:inherit;width:100%;box-sizing:border-box;min-height:54px;border-radius:12px;margin-top:10px}input{border:2px solid #47637a;padding:8px 14px;background:#fff;color:inherit}button{border:0;background:#c93415;color:#fff;font-weight:700}#e{color:#a32408;font-weight:700}</style></head><body><main>
+<img src="icon-180.png" alt=""><h1>합격 등산</h1>
+<div id="add" hidden><p>먼저 홈 화면에 앱을 만들어 주세요.</p><ol><li>Safari의 공유 버튼(네모에서 화살표가 위로 나온 모양)을 눌러요.</li><li>"홈 화면에 추가"를 눌러요.</li><li>홈 화면에 생긴 "합격 등산"을 열어요.</li></ol></div>
+<form id="f" hidden><label for="p">암호</label><input id="p" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button id="b">열기</button><p>한 번만 넣으면 돼요.</p></form><p id="e" role="alert"></p></main>
+<script>
+(async()=>{const $=i=>document.getElementById(i),E=t=>$('e').textContent=t,un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+if(ios&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches){$('add').hidden=false;return}
+let box;try{box=await(await fetch('data.json')).json()}catch{E('인터넷에 연결한 뒤 다시 열어 주세요.');return}
+const open=async raw=>{const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(box.iv)},k,un(box.data)))};
+const show=h=>{document.open();document.write(h);document.close()};
+const old=localStorage.getItem('climb.key');if(old)try{return show(await open(un(old)))}catch{}
+$('f').hidden=false;$('f').onsubmit=async ev=>{ev.preventDefault();E('');$('b').disabled=true;try{
+ const m=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim().toLowerCase()),'PBKDF2',false,['deriveBits']);
+ const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(box.salt),iterations:box.n},m,256)),h=await open(raw);
+ localStorage.setItem('climb.key',btoa(String.fromCharCode(...raw)));show(h)}catch{E('암호가 맞지 않아요. 다시 넣어 주세요.');$('b').disabled=false}}
+})();
+</script></body></html>
